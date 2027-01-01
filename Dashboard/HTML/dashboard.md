@@ -1,10 +1,10 @@
-# Dashboard
+# HTML dashboard
 
-**Live:** [nabamit.github.io/Superstore_Sales/Dashboard/dashboard.html](https://nabamit.github.io/Superstore_Sales/Dashboard/dashboard.html)
+**Live:** [nabamit.github.io/Superstore_Sales/Dashboard/HTML/dashboard.html](https://nabamit.github.io/Superstore_Sales/Dashboard/HTML/dashboard.html)
 
-It is made with plain HTML, CSS and JavaScript. There is no library and no build step.
+It is made with plain HTML, CSS and JavaScript. There is no library and no build step. The same dashboard is also made in Tableau: see the [Tableau notes](../Tableau/tableau_dashboard.md).
 
-![Dashboard in use](../images/dashboard.gif)
+![Dashboard in use](dashboard.gif)
 
 ## How to open it
 
@@ -18,10 +18,10 @@ It is made with plain HTML, CSS and JavaScript. There is no library and no build
 | [dashboard.html](dashboard.html) | The page |
 | [dashboard.css](dashboard.css) | Colours and layout |
 | [dashboard.js](dashboard.js) | Filters and charts |
-| [dashboard_data.js](dashboard_data.js) | The data. Made by the notebook |
-| [superstore_dashboard_story.ipynb](superstore_dashboard_story.ipynb) | Tells the story, saves the charts and makes the data file |
-| [outputs](outputs) | 6 charts as PNG and interactive HTML |
-| [tableau_guide.md](tableau_guide.md) | How to build the same dashboard in Tableau |
+| [dashboard_data.js](dashboard_data.js) | The data. Made by the story notebook |
+| [superstore_dashboard_story.ipynb](../superstore_dashboard_story.ipynb) | Tells the story, saves the charts and makes the data file |
+| [outputs](../outputs) | 6 charts as PNG and interactive HTML |
+| [dashboard.gif](dashboard.gif) | The short film above |
 
 ## Pages
 

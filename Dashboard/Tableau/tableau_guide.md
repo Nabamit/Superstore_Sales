@@ -1,6 +1,6 @@
-# Build this dashboard in Tableau
+# Build a similar dashboard in Tableau
 
-The HTML dashboard is the finished version for now. This guide shows how to make the same one in Tableau Public. **A Tableau file (.twbx) is not included yet.**
+The finished workbook is [Superstore_Dashboard.twbx](Superstore_Dashboard.twbx). This guide shows a simple way to build a similar one by hand in Tableau Public. Some sizes and names are different in the finished file.
 
 ## 1. Connect the data
 

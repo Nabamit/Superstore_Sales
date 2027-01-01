@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Superstore Sales Dashboard</title>
+<meta name="description" content="Interactive Superstore sales and profit dashboard by Nabamit Dutta">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><circle cx='12' cy='12' r='12' fill='%23c25500'/><path d='M7 16v-4M12 16V7M17 16v-6' stroke='white' stroke-width='2.6' stroke-linecap='round'/></svg>">
+<link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+<aside aria-label="Menu and filters">
+  <div class="brand">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="12" fill="#c25500"/><path d="M7 16v-4M12 16V7M17 16v-6" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/></svg>
+    <span>Superstore</span>
+    <button id="openFilters" type="button" aria-expanded="false" aria-controls="slicers">Filters</button>
+  </div>
+  <h2 class="cap">Main menu</h2>
+  <nav id="tabs" role="tablist" aria-label="Pages"></nav>
+  <div id="slicers">
+    <h2 class="cap">Filters</h2>
+    <div id="groups"></div>
+    <div class="promo"><b id="count"></b><p>Click any chart to filter the others.</p><button id="clear" type="button">Clear all filters</button></div>
+  </div>
+</aside>
+<main>
+  <header>
+    <div class="hello"><h1 id="title"></h1><p id="status" aria-live="polite"></p></div>
+    <div class="search"><input id="find" type="search" autocomplete="off" placeholder="Search state, product, customer..." aria-label="Search and filter"><div id="found" hidden></div></div>
+    <label class="pill">Measure <select id="measure"></select></label>
+    <a class="who" href="https://github.com/Nabamit/Superstore_Sales"><i aria-hidden="true">ND</i><span><b>Nabamit Dutta</b><small>Project on GitHub</small></span></a>
+  </header>
+  <div id="content"><section id="kpis" aria-label="Main numbers"></section><section id="charts"></section></div>
+  <footer>Superstore orders in the US, 2014 to 2017. Data: Tableau Sample - Superstore. Made by Nabamit Dutta.</footer>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<script src="dashboard_data.js"></script>
+<script src="dashboard.js"></script>
+</body>
+</html>
