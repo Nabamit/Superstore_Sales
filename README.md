@@ -1,119 +1,108 @@
 # Superstore Sales Analysis
 
-**Module:** Statistics and EDA (Python)  **Dataset:** Tableau "Sample – Superstore", US orders 2014–2017 (copy from [Kaggle vivek468](https://www.kaggle.com/datasets/vivek468/superstore-dataset-final); official source: [Tableau sample data](https://public.tableau.com/app/learn/sample-data))  **Column profile:** [DATA_PROFILE.md](DATA_PROFILE.md)
+**Author:** [Nabamit Dutta](https://github.com/Nabamit)
 
----
+### [Open the live dashboard](https://nabamit.github.io/Superstore_Sales/Dashboard/dashboard.html)
 
-## 1. Project description
+[![Dashboard](images/dashboard.png)](https://nabamit.github.io/Superstore_Sales/Dashboard/dashboard.html)
 
-**Business context.** A US office-supplies and furniture retailer is growing sales but its profit margin is thin (12.5%). Leadership wants to know which products, regions and customers are profitable, whether discounting is destroying profit, and what to change.
+A US store sells more every year, but it keeps only 12.5 cents of profit from each dollar. This project finds out why, and what to change.
 
-**Objective.** Run a full statistical EDA on 9,994 order lines: clean, explore, test hypotheses about discount, region and segment effects, and recommend profit-improving actions.
+## Main results
 
-**Stakeholders.** CEO/CFO, category managers, regional sales managers, pricing team.
+| Sales | Profit | Margin | Orders | Customers |
+|---|---|---|---|---|
+| \$2,297,201 | \$286,397 | 12.5% | 5,009 | 793 |
 
-**Key questions**
-1. How have sales and profit trended over 2014–2017?
+1. **Discounts above 20% lose money.** They are 13.9% of order lines and lose \$135,376.
+2. **Furniture earns little.** Its margin is 2.5%. Tables lose \$17,725, but make 18.5% with no discount.
+3. **Ten states lose \$98,247.** Texas, Ohio, Pennsylvania and Illinois lose the most.
+4. **Central looks weak because of discounts.** Its margin is 7.9%, but 24.8% on lines up to 20% off.
+5. **The top 20% of customers bring 81.7% of net profit.**
+
+![Average profit at each discount level](images/3_profit_by_discount.png)
+
+## Questions
+
+1. How did sales and profit change from 2014 to 2017, and is there a season?
 2. Which categories and sub-categories make or lose money?
-3. Which regions and states are unprofitable, and why?
+3. Which regions and states lose money, and why?
 4. How does discount affect profit?
 5. Is profit concentrated in a few customers?
-6. Is there seasonality?
 
-## 2. Dataset
+All answers and tests are in [analyze_data.md](Analysis/analyze_data.md).
 
-`Sample_Superstore.csv`: 9,994 order lines × 21 columns. No missing values.
+## Deliverables
 
-| Group | Columns |
+| Item | File |
 |---|---|
-| Order | `Row ID, Order ID` (5,009 orders), `Order Date, Ship Date` (m/d/yyyy text), `Ship Mode` (4) |
-| Customer | `Customer ID, Customer Name` (793), `Segment` (Consumer / Corporate / Home Office) |
-| Geography | `Country` (US), `City` (531), `State` (49), `Postal Code`, `Region` (West / East / Central / South) |
-| Product | `Product ID` (1,862), `Category` (3), `Sub-Category` (17), `Product Name` |
-| Measures | `Sales, Quantity, Discount` (0–0.8), `Profit` (−6,600 to +8,400) |
+| Full EDA notebook (cleaning, EDA, tests, insights) | [superstore_eda.ipynb](superstore_eda.ipynb) |
+| 1-page executive summary | [Executive_Summary.pdf](Report/Executive_Summary.pdf) |
+| Full report | [Superstore_Sales_Report.pdf](Report/Superstore_Sales_Report.pdf) |
+| Dashboard | [Live](https://nabamit.github.io/Superstore_Sales/Dashboard/dashboard.html) and [notes](Dashboard/dashboard.md) |
+| Tableau build guide | [tableau_guide.md](Dashboard/tableau_guide.md) |
 
----
+## File structure
 
-## 3. Data cleaning
+```text
+Superstore_Sales/
+├── README.md
+├── superstore_eda.ipynb          full project in one notebook
+├── Raw_Data/raw_data.md          links to the raw data, and its columns
+├── Clean_Data/                   cleaning notebook, clean CSV files, notes
+├── Analysis/                     analysis notebook, answers and tests
+├── Dashboard/                    dashboard, story notebook, charts, Tableau guide
+├── Report/                       full report and executive summary (PDF)
+├── images/                       pictures for this page
+├── index.html                    opens the dashboard
+└── LICENSE
+```
 
-| # | Step | Code | Finding |
-|---|---|---|---|
-| 1 | Read with the right encoding | `pd.read_csv(path, encoding="cp1252")` | UTF-8 fails (Windows-1252 bytes). Don't use `comment="#"`: product names contain `#` |
-| 2 | Parse dates | `pd.to_datetime(df["Order Date"], format="%m/%d/%Y")` | 3 Jan 2014 – 30 Dec 2017 |
-| 3 | Missing / duplicates | `isna().sum()`, `duplicated().sum()` | 0 / 0 |
-| 4 | Validate logic | `Ship Date ≥ Order Date`; `0 ≤ Discount ≤ 0.8`; `Quantity > 0` | All pass |
-| 5 | Drop constant columns | `Country` (only "United States"), `Row ID` | |
-| 6 | Check IDs | `Product ID` → 1,862 ids but 1,848 names | Group by ID, not by name |
-| 7 | Derived columns | `Year, Month, Quarter, Weekday`, `Ship Days`, `Profit Margin = Profit/Sales`, `Discount Band` (0 / ≤ 20% / 20–40% / > 40%), `Is Loss = Profit < 0` | |
-| 8 | Outliers | IQR flags 11.7% of lines on Sales and 18.8% on Profit | **Keep them.** Big orders and big losses are real business events. Analyse them separately |
-| 9 | Postal codes | Read as string (`dtype={"Postal Code": str}`) to keep leading zeros | |
+## Step by step
 
----
+1. **Raw data:** [what the file contains](Raw_Data/raw_data.md).
+2. **Cleaning:** [notebook](Clean_Data/superstore_cleaning.ipynb) and [notes](Clean_Data/clean_data.md). Fixed dates, 438 postal codes and 273 product names. Totals match the raw file.
+3. **Analysis:** [notebook](Analysis/superstore_analysis.ipynb) and [answers](Analysis/analyze_data.md). Six tests with effect sizes.
+4. **Dashboard:** [story notebook](Dashboard/superstore_dashboard_story.ipynb) and [notes](Dashboard/dashboard.md).
+5. **Report:** [PDF](Report/Superstore_Sales_Report.pdf).
 
-## 4. Exploratory data analysis (EDA)
+## Results in charts
 
-**Univariate:** distributions of Sales and Profit (right-skewed with fat tails, so use a log scale for Sales); Discount value counts; KPI summary (sales, profit, margin, orders, AOV).
-**Bivariate:**
-- Sales, profit and margin by Category and Sub-Category (sorted bars; highlight the losses)
-- By Region, State (choropleth), Segment and Ship Mode
-- Discount vs Profit scatter + regression line; average profit by discount band
-- Ship Mode vs Ship Days
-
-**Multivariate:**
-- Region × Category profit heat map
-- Sub-Category × Discount Band average-profit heat map
-- Average discount by Region alongside profit (explains Central)
-
-**Time:** yearly sales and profit; monthly seasonality (share of annual sales by month); rolling 3-month trend.
-**Customers:** Pareto curve of profit by customer; number of loss-making customers; RFM segments.
-
----
-
-## 5. Testing
-
-**A. Data-validation tests**
-
-| Test | Pass condition |
+| | |
 |---|---|
-| Rows = 9,994, orders = 5,009, customers = 793 | Equal |
-| Totals reconcile: Sales = 2,297,201, Profit = 286,397 | Equal |
-| No negative quantity or sales; discount within [0, 0.8] | 0 violations |
-| `Ship Date ≥ Order Date` | 0 violations |
+| ![Monthly sales](images/1_sales_by_month.png) | ![Profit by sub-category](images/2_profit_by_subcategory.png) |
+| ![Profit by state](images/4_profit_by_state.png) | ![Margin by region](images/5_margin_by_region.png) |
 
-**B. Statistical tests**
+## Recommendations
 
-| # | Hypothesis (H₀) | Test | Result |
-|---|---|---|---|
-| 1 | Discount and profit are uncorrelated | Pearson & Spearman | Pearson r = −0.22, **Spearman ρ = −0.54**; discount vs margin r = **−0.86**. **Reject** |
-| 2 | Profit of discounted lines = non-discounted lines | Welch t-test | p ≈ 4e-55. **Reject**: discounted lines earn much less |
-| 3 | Profit margin is the same in all 4 regions | Kruskal-Wallis (non-normal) + Dunn/Tukey post-hoc | p ≈ 4e-51. **Reject**: Central is worst |
-| 4 | Ship mode is independent of segment | Chi-square | p ≈ 9e-5. Weak but significant association |
-| 5 | 95% confidence interval for average order value | t-interval | **$458.6 (95% CI $432–$485)** |
-| 6 | Sales are normally distributed | Shapiro / Q-Q | Strongly non-normal, which justifies the non-parametric tests |
+1. **Cap discounts at 20%.** Ask for approval above that. Test it first in Texas, Ohio, Pennsylvania and Illinois.
+2. **Fix Tables and Bookcases.** Stop discounting Tables, then work on supplier cost or sell them in sets.
+3. **Review Central pricing.** Its average discount is 24.0%, compared with 10.9% in the West.
+4. **Grow the winners:** Copiers, Phones, Accessories and Paper.
+5. **Look after the best customers,** and review prices for the 155 customers who give a net loss.
+6. **Prepare for September to December.** September, November and December alone hold 42.9% of sales.
 
----
+## Conclusion
 
-## 6. Observations (from this data)
+The main problem is not a region or a customer group. It is the deep discount. Discounts up to 20% still make money. Discounts of 30% or more lose money at every level.
 
-1. **Overall:** $2.30 M sales, **$286k profit, 12.5% margin**. Sales grew from $484k (2014) to $733k (2017) and profit from $50k to $93k. 2015 sales dipped slightly.
-2. **Furniture barely earns:** a **2.5% margin** ($18k profit on $742k sales) vs Technology 17.4% and Office Supplies 17.0%.
-3. **Loss-making sub-categories:** **Tables −$17.7k (−8.6% margin)**, Bookcases −$3.5k, Supplies −$1.2k. Machines are barely positive (1.8%). The stars are Copiers ($55.6k, 37% margin), Phones ($44.5k) and Accessories ($41.9k).
-4. **Discounting destroys profit:** lines discounted ≥ 30% are **13.9% of lines but lose $135k** in total. Average profit per line goes from +$67 at 0% to **−$311 at 50%**.
-5. **Regions:** West has a 14.9% margin, East 13.5%, South 11.9%, **Central only 7.9%**. Central also has the **highest average discount (24%)** vs West 11%.
-6. **States:** **Texas −$25.7k** (average discount 37%), Ohio −$17.0k, Pennsylvania −$15.6k, Illinois −$12.6k. California (+$76k) and New York (+$74k) carry the profit.
-7. **Customers:** the top 20% of customers produce **81% of profit** (but only 48% of sales). **155 customers are net loss-making.**
-8. **Seasonality:** November (15.3%), December (14.2%) and September (13.4%) together are ~43% of annual sales; February is the weakest (2.6%).
-9. **Segments and ship modes** have similar margins (11.5%–14%). They aren't the main lever.
+## Limits
 
-## 7. Recommendations
+- This is a sample dataset for training, not a real company.
+- The data shows links, not proof of cause.
+- We do not know how many buyers would leave if discounts were smaller.
+- One possible duplicate line (\$281 of sales) was kept and flagged.
 
-1. **Cap discounts at 20%.** Above 20%, average profit turns negative. Require manager approval for anything higher, especially in Texas, Ohio, Pennsylvania and Illinois.
-2. **Fix or drop Tables and Bookcases:** renegotiate supplier costs, raise prices, or bundle them with profitable chairs and furnishings.
-3. **Central-region pricing review:** bring its 24% average discount in line with the West (11%). Closing that gap is the biggest single margin lever in the region.
-4. **Grow the winners:** promote Copiers, Phones, Accessories and Paper (high margin) in campaigns and cross-sells.
-5. **Customer strategy:** protect the top 20% (81% of profit) with account management; review pricing for the 155 loss-making customers.
-6. **Plan inventory and staff for Sep–Dec,** which holds ~43% of annual sales.
+## How to run
 
-## 8. Deliverables
+```text
+pip install pandas numpy scipy matplotlib statsmodels plotly kaleido jupyter
+jupyter notebook superstore_eda.ipynb
+```
 
-`superstore_eda.ipynb` (cleaning → EDA → tests → insights) and a 1-page executive summary with these recommendations.
+The first part downloads the raw data, so you need the internet. The story notebook needs Google Chrome to save PNG files. To see the dashboard, open `Dashboard/dashboard.html`.
+
+## Data source and licence
+
+- **Data:** Tableau "Sample - Superstore" ([Tableau sample data](https://public.tableau.com/app/learn/sample-data), [Kaggle copy](https://www.kaggle.com/datasets/vivek468/superstore-dataset-final)). The data belongs to its owners.
+- **Licence:** see [LICENSE](LICENSE).
