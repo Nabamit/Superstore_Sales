@@ -1,0 +1,8 @@
+Step,Rows affected,Reason
+Fix spaces in Product Name,273,"Hidden, double or trailing spaces"
+Parse Order Date,9994,Text changed to a real date
+Parse Ship Date,9994,Text changed to a real date
+Restore zero in Postal Code,438,US postal codes have 5 digits
+Flag possible duplicate line,1,Kept: cannot prove it is an error
+Drop Country and Row ID,9994,One value only / line number only
+Add 8 new columns,9994,Made from existing columns
