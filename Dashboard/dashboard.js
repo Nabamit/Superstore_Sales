@@ -1,7 +1,7 @@
 "use strict";
 /* Superstore dashboard. Plain JavaScript, no libraries. Data comes from dashboard_data.js. */
 const D = window.SUPERSTORE, N = D.sales.length, $ = id => document.getElementById(id);
-const BLUE = "#257de0", RED = "#ec4647", GREY = "#c2c2c2";
+const MAIN = "#e8892b", RED = "#b3261e", COOL = "#3d8fe8", GREEN = "#1fa35c";
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
 /* ---------- Dimensions: each gives the label of row i ---------- */
@@ -26,6 +26,7 @@ const SLICERS = ["Year", "Quarter", "Region", "Category", "Segment", "Discount b
 /* ---------- State ---------- */
 const F = {};                       // filters: F[dimension] = Set of labels
 let page = "Overview", measure = "Profit", stay = 50;
+const track = { key: "State", text: "", col: 2, up: false };   // tracker table: list, search, sorting
 const asTable = new Set();          // cards now shown as a table
 
 /* ---------- Number formats ---------- */
@@ -58,6 +59,17 @@ function toggle(key, v) {
   const s = F[key] || (F[key] = new Set()); s.has(v) ? s.delete(v) : s.add(v); if (!s.size) delete F[key]; render();
 }
 const faded = (key, v) => F[key] && !F[key].has(v);
+
+/* ---------- Icons ---------- */
+const ICON = {
+  Overview: "M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z", Products: "M12 3l8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9", Places: "M12 21s7-6 7-11a7 7 0 0 0-14 0c0 5 7 11 7 11zM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z",
+  Discounts: "M5 19L19 5M7.5 9.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM16.5 18.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4z", Customers: "M9 11a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM2.5 20c0-4 3-6 6.5-6s6.5 2 6.5 6M16 4.500a3.5 3.5 0 0 1 0 6.500M18 14.500c2.3.8 3.5 2.7 3.5 5.5",
+  Year: "M4 6h16v14H4zM4 10h16M8 3v4M16 3v4", Segment: "M12 3v9h9A9 9 0 1 1 12 3zM16 3.500A9 9 0 0 1 20.5 8H16z", Category: "M12 3l9 5-9 5-9-5zM3 13l9 5 9-5", "Ship mode": "M2 6h12v11H2zM14 10h4l4 4v3h-8M6.5 20a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3zM17.5 20a1.5 1.5 0 1 0 0-3 1.5 1.5 0 0 0 0 3z",
+  Sales: "M12 3v18M16.5 7.500C16 6 14.3 5.5 12 5.500c-2.5 0-4.5 1-4.5 3.2 0 4.6 9 2 9 6.6 0 2.2-2 3.2-4.5 3.2-2.3 0-4.2-.8-4.7-2.5", Profit: "M3 17l6-6 4 4 8-9M15 6h6v6", Orders: "M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2", Loss: "M3 7l6 6 4-4 8 9M15 18h6v-6",
+  down: "M6 9l6 6 6-6", table: "M4 5h16v14H4zM4 10h16M4 14.500h16M10 5v14", chart: "M5 19v-7M12 19V5M19 19v-10"
+};
+Object.assign(ICON, { Quarter: ICON.Year, Region: ICON.Places, State: ICON.Places, "Discount band": ICON.Discounts, "Sub-category": ICON.Products, Margin: ICON.Discounts });
+const icon = (name, parent, color) => { const i = el("svg", { viewBox: "0 0 24 24", class: "ico", "aria-hidden": "true" }, parent); if (color) i.style.stroke = color; el("path", { d: ICON[name] }, i); return i; };
 
 /* ---------- SVG helpers ---------- */
 function el(tag, at = {}, parent, text) {
@@ -103,7 +115,7 @@ function hbars(body, data, key, m, fixed) {
   data.forEach((d, i) => {
     const g = mark(s, d.k, facts(d.a), key && (() => toggle(key, d.k)), faded(key, d.k)), y = i * step + (step - th) / 2, neg = d.v < 0;
     el("rect", { x: 0, y: i * step, width: W, height: step, fill: "transparent" }, g);
-    el("path", { d: bar(Math.min(x(0), x(d.v)), y, Math.max(1, Math.abs(x(d.v) - x(0))), th, 4, neg ? "left" : "right"), fill: neg ? RED : BLUE, class: "f" }, g);
+    el("path", { d: bar(Math.min(x(0), x(d.v)), y, Math.max(1, Math.abs(x(d.v) - x(0))), th, 4, neg ? "left" : "right"), fill: neg ? RED : MAIN, class: "f" }, g);
     el("text", { x: lab, y: y + th / 2 + 4, "text-anchor": "end", class: "v" }, g, fit(d.k, lab));
     el("text", { x: x(d.v) + (neg ? -5 : 5), y: y + th / 2 + 4, "text-anchor": neg ? "end" : "start", class: "v" }, g, m.short(d.v));
   });
@@ -116,20 +128,26 @@ function columns(body, data, key, m, labels) {
   data.forEach((d, i) => {
     const g = mark(s, d.k, facts(d.a).concat(d.extra || []), key && (() => toggle(key, d.k)), faded(key, d.k)), cx = L0 + (i + .5) * step, neg = d.v < 0;
     el("rect", { x: cx - step / 2, y: 0, width: step, height: H, fill: "transparent" }, g);
-    el("path", { d: bar(cx - w / 2, Math.min(y(0), y(d.v)), w, Math.max(1, Math.abs(y(d.v) - y(0))), 4, neg ? "down" : "up"), fill: neg ? RED : BLUE, class: "f" }, g);
+    el("path", { d: bar(cx - w / 2, Math.min(y(0), y(d.v)), w, Math.max(1, Math.abs(y(d.v) - y(0))), 4, neg ? "down" : "up"), fill: neg ? RED : MAIN, class: "f" }, g);
     el("text", { x: cx, y: H - 4, "text-anchor": "middle" }, g, step < 27 ? d.k[0] : d.k);
     if (labels && step > 34) el("text", { x: cx, y: y(d.v) + (neg ? 13 : -5), "text-anchor": "middle", class: "v" }, g, m.short(d.v));
   });
 }
 function line(body, data, m, o) {
-  const [s, W, H] = canvas(body), L0 = 50, B = 20, T = 8, R = 12, vs = data.map(d => d.v), lo = Math.min(0, ...vs), hi = Math.max(0, ...vs);
+  const [s, W, H] = canvas(body), L0 = 50, B = 20, T = o.peak ? 28 : 8, R = 12, vs = data.map(d => d.v), lo = Math.min(0, ...vs), hi = Math.max(0, ...vs);
   const x = i => L0 + i / Math.max(1, data.length - 1) * (W - L0 - R), y = v => T + (hi - v) / (hi - lo || 1) * (H - B - T);
   for (const t of ticks(lo, hi, 6)) { el("line", { x1: L0, x2: W - R, y1: y(t), y2: y(t), class: t ? "grid" : "zero" }, s); el("text", { x: L0 - 6, y: y(t) + 4, "text-anchor": "end" }, s, m.short(t)); }
-  const pts = data.map((d, i) => `${x(i).toFixed(1)},${y(d.v).toFixed(1)}`).join(" ");
-  el("polygon", { points: `${x(0)},${y(0)} ${pts} ${x(data.length - 1)},${y(0)}`, fill: BLUE, opacity: .1 }, s);
-  el("polyline", { points: pts, fill: "none", stroke: BLUE, "stroke-width": 2, "stroke-linejoin": "round" }, s);
+  const pts = data.map((d, i) => `${x(i).toFixed(1)},${y(d.v).toFixed(1)}`).join(" "), defs = el("defs", {}, s);
+  for (const [id, op] of [["ln", 1], ["ar", .38]]) { const g = el("linearGradient", { id: id + o.id, gradientUnits: "userSpaceOnUse", x1: L0, x2: W - R, y1: 0, y2: 0 }, defs); el("stop", { offset: 0, "stop-color": MAIN, "stop-opacity": op }, g); el("stop", { offset: .55, "stop-color": "#c9a877", "stop-opacity": op }, g); el("stop", { offset: 1, "stop-color": COOL, "stop-opacity": op }, g); }
+  el("polygon", { points: `${x(0)},${y(0)} ${pts} ${x(data.length - 1)},${y(0)}`, fill: `url(#ar${o.id})` }, s);
+  el("polyline", { points: pts, fill: "none", stroke: `url(#ln${o.id})`, "stroke-width": 2.5, "stroke-linejoin": "round" }, s);
+  if (o.peak && data.length > 1) {      // dark label on the best month
+    const i = vs.indexOf(Math.max(...vs)), t = `Best: ${data[i].k}, ${m.short(vs[i])}`, w = t.length * 6 + 18, px = Math.max(L0, Math.min(W - R - w, x(i) - w / 2));
+    el("line", { x1: x(i), x2: x(i), y1: 20, y2: H - B, stroke: "#2b2724", "stroke-dasharray": "3 3" }, s); el("circle", { cx: x(i), cy: y(vs[i]), r: 4, fill: "#2b2724", stroke: "#fff", "stroke-width": 1.5 }, s);
+    el("rect", { x: px, y: 0, width: w, height: 20, rx: 10, fill: "#2b2724" }, s); el("text", { x: px + w / 2, y: 14, "text-anchor": "middle", class: "on b" }, s, t);
+  }
   for (const [i, t] of o.xt) if (i < data.length) el("text", { x: x(i), y: H - 4, "text-anchor": i === 0 ? "start" : i === data.length - 1 ? "end" : "middle" }, s, t);
-  const hair = el("line", { y1: T, y2: H - B, stroke: GREY, visibility: "hidden" }, s), dot = el("circle", { r: 5, fill: BLUE, stroke: "#fff", "stroke-width": 2, visibility: "hidden" }, s);
+  const hair = el("line", { y1: T, y2: H - B, stroke: "#2b2724", visibility: "hidden" }, s), dot = el("circle", { r: 5, fill: "#2b2724", stroke: "#fff", "stroke-width": 2, visibility: "hidden" }, s);
   const hit = el("rect", { x: L0, y: 0, width: Math.max(1, W - L0), height: H, fill: "transparent", tabindex: 0, role: "img", "aria-label": o.label + ". Use the arrow keys to read values." }, s); let at = 0;
   const show = (i, cx, cy) => { at = Math.max(0, Math.min(data.length - 1, i)); for (const [e, a] of [[hair, { x1: x(at), x2: x(at) }], [dot, { cx: x(at), cy: y(data[at].v) }]]) { for (const k in a) e.setAttribute(k, a[k]); e.setAttribute("visibility", "visible"); } showTip(cx, cy, data[at].k, data[at].tip); };
   const off = () => { hideTip(); hair.setAttribute("visibility", "hidden"); dot.setAttribute("visibility", "hidden"); };
@@ -138,8 +156,8 @@ function line(body, data, m, o) {
   hit.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { e.preventDefault(); const b = s.getBoundingClientRect(); show(at + d, b.left + x(at), b.top + 20); } };
 }
 const mix = (a, b, t) => "#" + [0, 1, 2].map(i => Math.round(parseInt(a.slice(1 + 2 * i, 3 + 2 * i), 16) * (1 - t) + parseInt(b.slice(1 + 2 * i, 3 + 2 * i), 16) * t).toString(16).padStart(2, "0")).join("");
-/* colour for a value: grey at zero, blue above, red below; max = value with full colour */
-const tone = (v, max) => { const t = Math.min(1, Math.abs(v) / (max || 1)); return [mix("#efefef", v < 0 ? RED : BLUE, t), t > .62]; };
+/* colour for a value: light at zero, orange above, red below; max = value with full colour. Second value: use white text */
+const tone = (v, max) => { const t = Math.min(1, Math.abs(v) / (max || 1)); return v < 0 ? [mix("#edcfcb", RED, t), t > .4] : [mix("#f8efe2", MAIN, t), false]; };
 
 function heat(body) {
   const cells = new Map(), R = new Set();
@@ -151,7 +169,7 @@ function heat(body) {
     L.band.forEach((b, j) => {
       const a = cells.get(r + "|" + b); if (!a) return; const v = a.p / a.n, [c, dark] = tone(v, 200);
       const g = mark(s, `${r}, ${b}`, [["Average profit per line", usd2(v)], ...facts(a)], () => toggle("Sub-category", r), faded("Sub-category", r));
-      el("rect", { x: lab + cw * j + 1, y: T + ch * i + 1, width: cw - 2, height: Math.max(1, ch - 2), rx: 3, fill: c, class: "f" }, g);
+      el("rect", { x: lab + cw * j + 1, y: T + ch * i + 1, width: cw - 2, height: Math.max(1, ch - 2), rx: 5, fill: c, class: "f" }, g);
       if (ch > 12) el("text", { x: lab + cw * (j + .5), y: T + ch * (i + .5) + 4, "text-anchor": "middle", class: dark ? "on" : "v" }, g, short(v));
     });
   });
@@ -162,11 +180,12 @@ function tiles(body, data, m) {
   const mags = data.map(d => Math.abs(d.v)).sort((a, b) => b - a), top = mags[Math.min(4, mags.length - 1)] || 1;
   for (const ab in TILE) {
     const [r, q] = TILE[ab], d = by.get(ab), x = ox + q * c, y = r * ch;
-    if (!d) { el("rect", { x: x + 1, y: y + 1, width: c - 2, height: ch - 2, rx: 3, fill: "#f7f7f7" }, s); el("text", { x: x + c / 2, y: y + ch / 2 + 4, "text-anchor": "middle", style: "fill:#8a8a8a" }, s, ab); continue; }
+    if (!d) { el("rect", { x: x + 1, y: y + 1, width: c - 2, height: ch - 2, rx: 3, fill: "rgba(255,255,255,.35)" }, s); el("text", { x: x + c / 2, y: y + ch / 2 + 4, "text-anchor": "middle", style: "fill:#7d756c" }, s, ab); continue; }
     const [col, dark] = tone(d.v, top), g = mark(s, d.k, facts(d.a), () => toggle("State", d.k), faded("State", d.k));
-    el("rect", { x: x + 1, y: y + 1, width: c - 2, height: ch - 2, rx: 3, fill: col, class: "f" }, g); const two = ch > 30 && c > 40;
-    el("text", { x: x + c / 2, y: y + ch / 2 + (two ? -1 : 4), "text-anchor": "middle", class: "b " + (dark ? "on" : "v") }, g, ab);
+    el("rect", { x: x + 1, y: y + 1, width: c - 2, height: ch - 2, rx: 6, fill: col, class: "f" }, g); const two = ch > 30 && c > 40, low = !two && ch > 24 && d.v < 0;
+    el("text", { x: x + c / 2, y: y + ch / 2 + (two ? -1 : low ? 1 : 4), "text-anchor": "middle", class: "b " + (dark ? "on" : "v") }, g, ab);
     if (two) el("text", { x: x + c / 2, y: y + ch / 2 + 12, "text-anchor": "middle", class: dark ? "on" : "v", style: "font-size:10px" }, g, m.short(d.v));
+    if (low) el("text", { x: x + c / 2, y: y + ch / 2 + 10, "text-anchor": "middle", class: dark ? "on" : "v", style: "font-size:8px" }, g, "▼");
   }
 }
 function scatter(body, data) {
@@ -178,15 +197,60 @@ function scatter(body, data) {
   const labels = [], placed = [];      // label the biggest states, but skip a label that would cover another one
   [...data].sort((a, b) => b.a.s - a.a.s).forEach(d => {
     const g = mark(s, d.k, facts(d.a), () => toggle("State", d.k), faded("State", d.k)), r = 4 + 9 * Math.sqrt(d.a.s / mx);
-    el("circle", { cx: x(d.x), cy: y(d.y), r: Math.max(12, r), fill: "transparent" }, g); el("circle", { cx: x(d.x), cy: y(d.y), r, fill: d.y < 0 ? RED : BLUE, "fill-opacity": .78, stroke: "#fff", "stroke-width": 1.5, class: "f" }, g);
+    el("circle", { cx: x(d.x), cy: y(d.y), r: Math.max(12, r), fill: "transparent" }, g); el("circle", { cx: x(d.x), cy: y(d.y), r, fill: d.y < 0 ? RED : MAIN, "fill-opacity": .78, stroke: "#fff", "stroke-width": 1.5, class: "f" }, g);
     const right = x(d.x) < W * .75, w = d.k.length * 6.2, a = right ? x(d.x) + r + 4 : x(d.x) - r - 4 - w, yy = y(d.y);
     if (placed.length < 6 && d.a.s > mx * .1 && !placed.some(p => a < p[1] && a + w > p[0] && Math.abs(yy - p[2]) < 13)) { placed.push([a, a + w, yy]); labels.push([d.k, a, yy + 4]); }
   });
-  for (const [k, a, b] of labels) el("text", { x: a, y: b, class: "v", style: "pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:3px" }, s, k);
+  for (const [k, a, b] of labels) el("text", { x: a, y: b, class: "v", style: "pointer-events:none;paint-order:stroke;stroke:#f7f1e9;stroke-width:3px" }, s, k);
 }
 function grid(body, head, list, key) {
   body.classList.add("scroll"); const t = h("table", {}, body), tr = h("tr", {}, h("thead", {}, t)); head.forEach(c => h("th", { scope: "col" }, tr, c)); const tb = h("tbody", {}, t);
-  for (const r of list) { const row = h("tr", {}, tb); r.forEach((c, i) => h("td", i && /^-/.test(c) ? { class: "neg" } : {}, row, c)); if (key) { row.style.cursor = "pointer"; row.onclick = () => toggle(key, r[0]); } }
+  for (const r of list) { const row = h("tr", {}, tb); r.forEach((c, i) => { const td = h("td", i && /^-/.test(c) ? { class: "neg" } : {}, row, i || !key ? c : null); if (!i && key) h("button", { type: "button" }, td, c); }); if (key) { row.style.cursor = "pointer"; row.onclick = () => toggle(key, r[0]); if (F[key]?.has(r[0])) row.className = "on"; } }
+}
+
+/* ---------- Theme cards: gauge, donut, months, tracker ---------- */
+function gauge(body, r) {
+  const [s, W, H] = canvas(body), a = total(r), v = 1 - a.loss / a.n, n = 17, R = Math.min(W / 2 - 34, H - 26), cx = W / 2, cy = H - 10, th = Math.PI * R * .8 / n * .74, pt = (q, k) => [cx - Math.cos(q * Math.PI) * k, cy - Math.sin(q * Math.PI) * k];
+  for (let i = 0; i < n; i++) { const q = (i + .5) / n, [x, y] = pt(q, R * .8); el("rect", { x: x - R * .2, y: y - th / 2, width: R * .4, height: th, rx: Math.min(6, th / 2), fill: q <= v ? MAIN : "#f3dcc0", transform: `rotate(${q * 180} ${x} ${y})` }, s); }
+  for (const t of [0, .25, .5, .75, 1]) { const [x, y] = pt(t, R + 11); el("text", { x, y: y + 4, "text-anchor": t < .4 ? "end" : t > .6 ? "start" : "middle" }, s, t * 100); }
+  const [x, y] = pt(v, R * .5), [p, q] = [Math.sin(v * Math.PI) * 4, -Math.cos(v * Math.PI) * 4]; el("path", { d: `M${cx - p},${cy - q}L${x},${y}L${cx + p},${cy + q}Z`, fill: "#2b2724" }, s); el("circle", { cx, cy, r: 6, fill: "#2b2724" }, s);
+  const g = mark(s, "Lines that make profit", [["Share", pct(v)], ["Lines with profit or zero", int(a.n - a.loss)], ["Lines sold at a loss", int(a.loss)]]); el("rect", { x: cx - R, y: 0, width: 2 * R, height: H, fill: "transparent" }, g);
+}
+const HUES = { Furniture: GREEN, "Office Supplies": COOL, Technology: MAIN };   // a category keeps its colour
+function donut(body, data) {
+  const key = h("div", { class: "keys" }, body); data.forEach(d => { const k = h("span", {}, key, d.k); k.style.setProperty("--c", HUES[d.k]); }); key.style.cssText = "position:absolute;bottom:0;left:0;right:0";
+  const [s, W, H0] = canvas(body), H = H0 - 22, R = Math.min(H / 2 - 6, W / 2 - 62), r0 = R * .6, cx = W / 2, cy = H / 2, sum = data.reduce((t, d) => t + d.a.s, 0); s.style.height = H + "px"; s.setAttribute("viewBox", `0 0 ${W} ${H}`); let at = 0;
+  const P = (t, k) => `${cx + Math.sin(t * 2 * Math.PI) * k},${cy - Math.cos(t * 2 * Math.PI) * k}`, gap = data.length > 1 ? 4.5 / (2 * Math.PI * R) : 0;
+  for (const d of data) {
+    const q = d.a.s / sum, a = at + gap, b = Math.max(a + .002, at + Math.min(q, .9999) - gap), big = b - a > .5 ? 1 : 0, mid = at + q / 2; at += q;
+    const g = mark(s, d.k, [["Share of sales", pct(q)], ...facts(d.a)], () => toggle("Category", d.k), faded("Category", d.k)), c = HUES[d.k];
+    el("path", { d: `M${P(a, R)}A${R},${R} 0 ${big} 1 ${P(b, R)}L${P(b, r0)}A${r0},${r0} 0 ${big} 0 ${P(a, r0)}Z`, fill: c, stroke: c, "stroke-width": 5, "stroke-linejoin": "round", class: "ff" }, g);
+    const right = Math.sin(mid * 2 * Math.PI) >= 0, [px, py] = P(mid, (R + r0) / 2).split(",").map(Number), ex = right ? cx + R + 14 : cx - R - 14;
+    el("path", { d: `M${px},${py}H${ex}`, stroke: "#2b2724", opacity: .55 }, g); el("circle", { cx: px, cy: py, r: 3.5, fill: "#fff", stroke: c, "stroke-width": 2 }, g); el("text", { x: ex + (right ? 4 : -4), y: py + 4, "text-anchor": right ? "start" : "end", class: "v b" }, g, pct(q));
+  }
+  el("circle", { cx, cy, r: r0 - 7, fill: "rgba(255,255,255,.6)" }, s); el("text", { x: cx, y: cy + 3, "text-anchor": "middle", class: "huge" }, s, short(sum)); el("text", { x: cx, y: cy + 18, "text-anchor": "middle" }, s, "Total sales");
+}
+function calendar(body, data) {
+  body.classList.add("cal"); const m = M[measure], ys = [null, ...YEARS], one = F.Year?.size === 1 ? [...F.Year][0] : null, at = ys.indexOf(one), yr = h("div", { class: "yr" }, body);
+  const go = (t, d, name) => { h("button", { type: "button", "aria-label": name }, yr, t).onclick = () => { const y = ys[(at + d + 5) % 5]; if (y) F.Year = new Set([y]); else delete F.Year; render(); }; };
+  go("‹", -1, "Year before"); h("span", {}, yr, one || (F.Year ? [...F.Year].sort().join(", ") : "All years")); go("›", 1, "Next year");
+  const by = new Map(data.map(d => [d.k, d])), rank = [...data].sort((a, b) => b.v - a.v), top = Math.max(...data.map(d => Math.abs(d.v))), box = h("div", { class: "days" }, body);
+  for (const k of MONTHS) { const d = by.get(k), b = h("button", { type: "button", "aria-pressed": !!F.Month?.has(k) }, box, k), [c, w] = d ? tone(d.v, top * 1.3) : ["transparent", false]; h("small", {}, b, d ? m.short(d.v) : "-"); b.style.background = c; if (w) b.style.color = "#fff"; if (d === rank[0]) b.className = "best"; if (faded("Month", k)) b.style.opacity = .4; b.onclick = () => toggle("Month", k); if (d) { b.onpointermove = e => showTip(e.clientX, e.clientY, k, facts(d.a)); b.onpointerleave = hideTip; } }
+  const t3 = rank.slice(0, 3), say = h("div", { class: "say" }, body), sum = data.reduce((t, d) => t + d.v, 0), adds = ["Sales", "Profit", "Units"].includes(measure) && data.every(d => d.v >= 0);
+  h("b", {}, say, "Top: " + t3.map(d => d.k).join(", ")); if (adds && data.length > 3) h("span", {}, say, pct(t3.reduce((t, d) => t + d.v, 0) / sum) + " of the total");
+}
+const STATUS = a => a.p < 0 ? ["Losing money", RED] : a.p / a.s < .1 ? ["Low margin", MAIN] : ["Healthy", GREEN];
+function tracker(body, _, head) {
+  const tools = h("div", { class: "tools" }), q = h("input", { type: "search", placeholder: "Search...", "aria-label": "Search the table" }, tools), sel = h("select", { "aria-label": "List" }, tools); for (const k of ["State", "Sub-category", "Product", "Customer"]) h("option", {}, sel, k); sel.value = track.key; q.value = track.text; head.append(tools); body.classList.add("scroll");
+  const COLS = [x => x.k, x => x.a.s, x => x.a.p, x => x.a.p / x.a.s, x => x.a.d / x.a.n, x => x.a.n, x => x.a.p / x.a.s];
+  const fill = () => {
+    body.replaceChildren(); const key = track.key, f = COLS[track.col], list = [...group(key)].map(([k, a]) => ({ k, a })).filter(x => x.k.toLowerCase().includes(track.text.toLowerCase())).sort((x, y) => { const a = f(x), b = f(y); return (a < b ? -1 : a > b ? 1 : 0) * (track.up ? 1 : -1); });
+    const t = h("table", { class: "track" }, body), tr = h("tr", {}, h("thead", {}, t)), tb = h("tbody", {}, t);
+    [key, ...HEAD, "Status"].forEach((c, i) => { const th = h("th", { scope: "col", "aria-sort": i === track.col ? (track.up ? "ascending" : "descending") : "none" }, tr); h("button", { type: "button" }, th, c + (i === track.col ? (track.up ? " ↑" : " ↓") : "")).onclick = () => { if (track.col === i) track.up = !track.up; else { track.col = i; track.up = !i; } fill(); }; });
+    for (const { k, a } of list.slice(0, 200)) { const row = h("tr", F[key]?.has(k) ? { class: "on" } : {}, tb), [st, c] = STATUS(a); h("button", { type: "button" }, h("td", {}, row), k); for (const v of [usd(a.s), usd(a.p), pct(a.p / a.s), pct(a.d / a.n), int(a.n)]) h("td", /^-/.test(v) ? { class: "neg" } : {}, row, v); const s = h("span", { class: "tag" }, h("td", {}, row), st); s.style.setProperty("--c", c); row.style.cursor = "pointer"; row.onclick = () => toggle(key, k); }
+    if (!list.length) h("p", { class: "empty" }, body, "Nothing found."); else if (list.length > 200) h("p", { class: "note" }, body, `First 200 of ${int(list.length)} rows. Search to find more.`);
+  };
+  q.oninput = () => { track.text = q.value; fill(); }; sel.onchange = () => { track.key = sel.value; track.text = q.value = ""; fill(); }; fill();
 }
 
 /* ---------- Data for cards ---------- */
@@ -211,14 +275,18 @@ function whatIf() {
 const mName = () => measure, by = (key, cls, o = {}) => ({ id: key, cls, title: () => `${o.m || mName()} by ${key.toLowerCase()}`, data: () => series(key, M[o.m || measure], o.order), draw: (b, d) => (o.col ? columns : hbars)(b, d, key, M[o.m || measure], o.labels), table: d => tab(key, d), ...o.x });
 const PAGES = {
   Overview: [
-    { id: "trend", cls: "c4", title: () => `${measure} by month`, note: "Click the line to filter by that year.", data: months, draw: (b, d) => line(b, d, M[measure], { xt: d.map((x, i) => [i, x]).filter(([i, x]) => d.length <= 12 || x.k.startsWith("Jan") || (!i)).map(([i, x]) => [i, d.length <= 12 ? x.k.slice(0, 3) : x.year]), label: measure + " by month", click: p => toggle("Year", p.year) }), table: d => tab("Month", d) },
-    by("Category", "c2"), by("Month", "c3", { col: true, order: "natural", x: { title: () => `${measure}: which months are strong?` } }), by("Region", "c3")],
+    { id: "trend", cls: "c3", big: () => [M[measure].long(M[measure].f(total(rows()))), measure === "Profit margin" || measure === "Average discount" ? "for all shown lines" : "in total"], title: () => `${measure} by month`, note: "Click the line to filter by that year.", data: months, draw: (b, d) => line(b, d, M[measure], { xt: d.map((x, i) => d.every(z => z.year === x.year) ? [i, x.k.slice(0, 3)] : !i || d[i - 1].year !== x.year ? [i, x.year] : null).filter(Boolean), id: "a", peak: true, label: measure + " by month", click: p => toggle("Year", p.year) }), table: d => tab("Month", d) },
+    { id: "gauge", cls: "c2", title: () => "Order lines that make profit", big: () => { const a = total(rows()); return [pct(1 - a.loss / a.n), `${int(a.loss)} lines sold at a loss`]; }, data: () => { const r = rows(); return r.length ? [1] : []; }, draw: b => gauge(b, rows()) },
+    { id: "donut", cls: "c2", title: () => "Sales by category", data: () => series("Category", M.Sales), draw: donut, table: d => tab("Category", d) },
+    { id: "cal", cls: "c2", title: () => `Strong months: ${measure.toLowerCase()}`, data: () => series("Month", M[measure], "natural"), draw: calendar, table: d => tab("Month", d) },
+    by("Region", "c2"),
+    { id: "track", cls: "c4 wrap tall", title: () => "Profit tracker", data: () => [1], draw: tracker }],
   Products: [
     by("Sub-category", "c2 r2 tall"),
-    { id: "heat", cls: "c2 r2 tall", title: () => "Average profit per line: product and discount", note: "Blue = profit, red = loss. Empty = no sales.", data: () => [...group("Sub-category")].map(([k, a]) => ({ k, a })), draw: heat, table: () => { const o = []; for (const s of L.sub) for (const b of L.band) { const a = blank(); for (const i of rows()) if (L.sub[D.sub[i]] === s && L.band[D.band[i]] === b) add(a, i); if (a.n) o.push([s + ", " + b, usd2(a.p / a.n), int(a.n)]); } return [["Product and discount", "Avg profit", "Lines"], o]; } },
+    { id: "heat", cls: "c2 r2 tall", title: () => "Average profit per line: product and discount", note: "Orange = profit, red = loss. Empty = no sales.", data: () => [...group("Sub-category")].map(([k, a]) => ({ k, a })), draw: heat, table: () => { const o = []; for (const s of L.sub) for (const b of L.band) { const a = blank(); for (const i of rows()) if (L.sub[D.sub[i]] === s && L.band[D.band[i]] === b) add(a, i); if (a.n) o.push([s + ", " + b, usd2(a.p / a.n), int(a.n)]); } return [["Product and discount", "Avg profit", "Lines"], o]; } },
     ...[["Most profitable products", true], ["Products with the biggest loss", false]].map(([t, up]) => ({ id: t, cls: "c2", title: () => t, data: () => best("Product", 10, up).filter(d => up ? d.a.p > 0 : d.a.p < 0), draw: (b, d) => grid(b, ["Product", "Sales", "Profit"], d.map(x => [x.k, usd(x.a.s), usd(x.a.p)]), "Product") }))],
   Places: [
-    { id: "map", cls: "c3 r2", title: () => `${measure} by state`, note: "Blue = above zero, red = loss. Stronger colour = bigger. Click a state to filter.", data: () => series("State"), draw: (b, d) => tiles(b, d, M[measure]), table: d => tab("State", d) },
+    { id: "map", cls: "c3 r2", title: () => `${measure} by state`, note: "Orange = above zero, red = loss. Stronger colour = bigger. Click a state to filter.", data: () => series("State"), draw: (b, d) => tiles(b, d, M[measure]), table: d => tab("State", d) },
     by("Region", "c3"),
     { id: "scatter", cls: "c3", title: () => "Discount and profit margin by state (size = sales)", data: () => series("State").map(d => ({ ...d, x: d.a.d / d.a.n, y: d.a.p / d.a.s })), draw: scatter, table: d => tab("State", d) }],
   Discounts: [
@@ -228,38 +296,61 @@ const PAGES = {
       const go = () => { stay = +r.value; const w = whatIf(); t.textContent = `Buyers who stay: ${stay}%`; o.textContent = (w.change >= 0 ? "+" : "") + usd(w.change); p.textContent = `Profit change. From ${usd(w.all)} to ${usd(w.all + w.change)}. It covers ${int(w.n)} lines that earned ${usd(w.now)}. This is a simple scenario, not a forecast.`; }; r.oninput = go; go(); } },
     by("Discount band", "c2", { m: "Profit", order: "natural" }), by("Region", "c2", { m: "Average discount" }), by("Segment", "c2", { m: "Average discount" })],
   Customers: [
-    { id: "pareto", cls: "c4", title: () => "Running total of profit, from best to worst customer", note: "The line falls at the end because the last customers lose money.", data: pareto, draw: (b, d) => line(b, d, M.Profit, { xt: [0, .2, .4, .6, .8, 1].map(q => [Math.round(q * (d.length - 1)), q * 100 + "%"]), label: "Running profit" }), table: d => tab("Customer", d.map(x => ({ k: x.who, a: x.a }))) },
+    { id: "pareto", cls: "c4", title: () => "Running total of profit, from best to worst customer", note: "The line falls at the end because the last customers lose money.", data: pareto, draw: (b, d) => line(b, d, M.Profit, { xt: [0, .2, .4, .6, .8, 1].map(q => [Math.round(q * (d.length - 1)), q * 100 + "%"]), id: "b", label: "Running profit" }), table: d => tab("Customer", d.map(x => ({ k: x.who, a: x.a }))) },
     by("Segment", "c2"),
     ...[["Best customers", true], ["Customers with the biggest loss", false]].map(([t, up]) => ({ id: t, cls: "c3", title: () => t, data: () => best("Customer", 10, up).filter(d => up ? d.a.p > 0 : d.a.p < 0), draw: (b, d) => grid(b, ["Customer", "Sales", "Profit", "Avg discount"], d.map(x => [x.k, usd(x.a.s), usd(x.a.p), pct(x.a.d / x.a.n)]), "Customer") }))]
 };
 
 /* ---------- Render ---------- */
+const PAGE_TITLE = { Overview: "Superstore sales overview", Products: "Products", Places: "Places", Discounts: "Discounts", Customers: "Customers" };
 function kpis() {
-  const r = rows(), a = total(r), ords = new Set(r.map(i => D.order[i])).size, cu = new Set(r.map(i => D.customer[i])).size;
-  const list = [["Sales", usd(a.s)], ["Profit", usd(a.p), a.p < 0], ["Profit margin", a.s ? pct(a.p / a.s) : "-", a.p < 0], ["Orders", int(ords)], ["Customers", int(cu)], ["Lines sold at a loss", a.n ? pct(a.loss / a.n) : "-"]];
-  $("kpis").replaceChildren(); for (const [k, v, neg] of list) { const c = h("div", { class: "kpi" }, $("kpis")); h("span", {}, c, k); h("strong", neg ? { class: "neg" } : {}, c, v); }
-  const on = Object.entries(F).map(([k, s]) => `${k}: ${[...s].join(", ")}`); $("status").textContent = (on.length ? "Filters: " + on.join(" | ") : "All data, no filters") + `. ${int(a.n)} order lines.`;
+  const ids = r => ({ ...total(r), o: new Set(r.map(i => D.order[i])).size, c: new Set(r.map(i => D.customer[i])).size }), r = rows(), a = ids(r);
+  // change: the latest chosen year against the year before it, with the same other filters
+  const yr = F.Year ? [...F.Year].sort().pop() : "2017", old = String(yr - 1), ry = rows("Year"), now = ids(ry.filter(i => dim.Year.get(i) === yr)), was = ids(ry.filter(i => dim.Year.get(i) === old)), mar = x => x.p / x.s, los = x => x.loss / x.n;
+  const list = [["Sales", usd(a.s), x => x.s, MAIN, "Products"], ["Profit", usd(a.p), x => x.p, GREEN, "Places"], ["Profit margin", a.s ? pct(a.p / a.s) : "-", mar, COOL, "Discounts"], ["Orders", int(a.o), x => x.o, MAIN, "Customers"], ["Customers", int(a.c), x => x.c, COOL], ["Loss lines", a.n ? pct(los(a)) : "-", los, RED]];
+  $("kpis").replaceChildren();
+  for (const [k, v, f, c, to] of page === "Overview" ? list.slice(0, 4) : list) {
+    const box = h("div", { class: "kpi" }, $("kpis")), top = h("div", { class: "top" }, box); icon({ "Profit margin": "Margin", "Loss lines": "Loss" }[k] || k, h("span", { class: "bub" }, top), c); h("span", {}, top, k);
+    h("strong", /^-./.test(v) ? { class: "neg" } : {}, box, v); const foot = h("div", { class: "foot" }, box), t = h("span", {}, foot), x = now.n && was.n ? (f === mar || f === los ? f(now) - f(was) : f(was) > 0 ? f(now) / f(was) - 1 : null) : null;
+    if (x == null) t.textContent = was.n ? "No % change" : `No data for ${old}`; else { h("span", { class: x === 0 ? "" : (x > 0) === (f !== los) ? "up" : "down2" }, t, (x > 0 ? "▲ +" : x < 0 ? "▼ " : "") + (x * 100).toFixed(1) + (f === mar || f === los ? " pts" : "%")); t.append(` ${yr} vs ${old}`); }
+    if (to) { const b = h("button", { type: "button", "aria-label": `${k} details: open ${to}` }, foot, "Details ↗"); b.onclick = () => { if (M[k]) measure = k; page = to; render(); }; }
+  }
+  const on = Object.entries(F).map(([k, s]) => `${k}: ${[...s].join(", ")}`), n = Object.values(F).reduce((t, x) => t + x.size, 0); $("title").textContent = PAGE_TITLE[page]; $("status").textContent = $("status").title = (on.length ? "Filters: " + on.join(" | ") : "All data, no filters") + `. ${int(a.n)} order lines.`; $("count").textContent = n ? `${n} filter${n > 1 ? "s" : ""} on` : "No filters on";
 }
 function render() {
-  hideTip();
+  hideTip(); document.body.dataset.page = page; $("measure").value = measure;
   for (const b of $("tabs").children) b.setAttribute("aria-selected", b.textContent === page);
   for (const b of document.querySelectorAll(".opts button")) b.setAttribute("aria-pressed", !!F[b.dataset.k]?.has(b.textContent));
+  for (const b of document.querySelectorAll(".badge")) { const n = F[b.dataset.k]?.size || 0; b.hidden = !n; b.textContent = n; }
   for (const s of document.querySelectorAll("select[data-k]")) { const f = F[s.dataset.k]; s.value = f ? (f.size === 1 ? [...f][0] : "*") : ""; }
   kpis(); const box = $("charts"); box.replaceChildren();
   const todo = PAGES[page].map(c => {
-    const card = h("article", { class: "card " + c.cls }, box), head = h("div", { class: "head" }, card), id = page + c.id; h("h2", {}, head, c.title()); const isT = c.table && asTable.has(id);
-    if (c.table) h("button", { type: "button", "aria-label": (isT ? "Show chart: " : "Show table: ") + c.title() }, head, isT ? "Show chart" : "Show table").onclick = () => { isT ? asTable.delete(id) : asTable.add(id); render(); };
-    if (c.note && !isT) h("p", { class: "note" }, card, c.note); return [c, h("div", { class: "body" }, card), isT];
+    const d = c.data(), ok = d.length && d.some(x => x === 1 || x.a.n), card = h("article", { class: "card " + c.cls }, box), head = h("div", { class: "head" }, card), id = page + c.id; h("h2", {}, head, c.title()); const isT = c.table && asTable.has(id);
+    if (c.table) { const t = isT ? "Show chart" : "Show table", b = h("button", { type: "button", class: "round", title: t, "aria-label": t + ": " + c.title() }, head); icon(isT ? "chart" : "table", b); b.onclick = () => { isT ? asTable.delete(id) : asTable.add(id); render(); }; }
+    if (c.big && ok && !isT) { const [v, t] = c.big(), p = h("p", { class: "big" }, card, v); h("small", {}, p, t); } if (c.note && !isT) h("p", { class: "note" }, card, c.note); return [c, h("div", { class: "body" }, card), isT, d, ok, head];
   });
-  for (const [c, body, isT] of todo) { const d = c.data(); if (!d.length || !d.some(x => x === 1 || x.a.n)) h("p", { class: "empty" }, body, "No data for these filters."); else if (isT) grid(body, ...c.table(d)); else c.draw(body, d); }
+  for (const [c, body, isT, d, ok, head] of todo) { if (!ok) h("p", { class: "empty" }, body, "No data for these filters."); else if (isT) grid(body, ...c.table(d)); else c.draw(body, d, head); }
 }
 
 /* ---------- Controls ---------- */
-for (const p in PAGES) h("button", { type: "button", role: "tab" }, $("tabs"), p).onclick = () => { page = p; render(); };
-for (const m in M) h("option", {}, $("measure"), m); $("measure").value = measure; $("measure").onchange = e => { measure = e.target.value; render(); };
-for (const k of SLICERS) { const f = h("fieldset", { class: "group" }, $("groups")); h("legend", {}, f, k); const o = h("div", { class: "opts" }, f); for (const v of dim[k].all) { const b = h("button", { type: "button", "aria-pressed": false }, o, v); b.dataset.k = k; b.onclick = () => toggle(k, v); } }
-for (const k of DROPS) { const l = h("label", { class: "group" }, $("groups")); h("b", {}, l, k); const s = h("select", {}, l); s.dataset.k = k; h("option", { value: "" }, s, "All"); h("option", { value: "*", hidden: "" }, s, "Several"); for (const v of [...dim[k].all].sort()) h("option", {}, s, v); s.onchange = () => { if (s.value) F[k] = new Set([s.value]); else delete F[k]; render(); }; }
-$("clear").onclick = () => { for (const k in F) delete F[k]; measure = "Profit"; stay = 50; $("measure").value = measure; render(); };
+for (const p in PAGES) { const b = h("button", { type: "button", role: "tab" }, $("tabs")); icon(p, b); b.append(p); b.onclick = () => { page = p; $("content").parentElement.scrollTop = 0; render(); }; }
+for (const m in M) h("option", {}, $("measure"), m); $("measure").onchange = e => { measure = e.target.value; render(); };
+for (const k of [...SLICERS, ...DROPS]) {
+  const box = h("details", ["Year", "Region"].includes(k) ? { open: "" } : {}, $("groups")), sum = h("summary", {}, box); icon(k, sum); h("span", {}, sum, k); h("span", { class: "badge", hidden: "", "data-k": k }, sum); icon("down", sum).classList.add("down");
+  const o = h("div", { class: "opts", role: "group", "aria-label": k }, box);
+  if (SLICERS.includes(k)) for (const v of dim[k].all) { const b = h("button", { type: "button", "aria-pressed": false }, o, v); b.dataset.k = k; b.onclick = () => toggle(k, v); }
+  else { const s = h("select", { "aria-label": k, "data-k": k }, o); h("option", { value: "" }, s, "All"); h("option", { value: "*", hidden: "" }, s, "Several"); for (const v of [...dim[k].all].sort()) h("option", {}, s, v); s.onchange = () => { if (s.value) F[k] = new Set([s.value]); else delete F[k]; render(); }; }
+}
+/* Search: pick a result to filter the whole dashboard */
+const found = $("found"), box = $("find");
+box.oninput = () => {
+  const q = box.value.trim().toLowerCase(); found.replaceChildren(); found.hidden = !q; if (!q) return; const hits = [];
+  for (const k of ["State", "Sub-category", "Customer", "Product"]) { const l = dim[k].all.filter(v => v.toLowerCase().includes(q)); l.sort((a, b) => b.toLowerCase().startsWith(q) - a.toLowerCase().startsWith(q)); hits.push(...l.slice(0, 3).map(v => [k, v])); }
+  for (const [k, v] of hits) { const b = h("button", { type: "button" }, found); h("span", {}, b, v); h("small", {}, b, k); b.onclick = () => { box.value = ""; found.hidden = true; if (!F[k]?.has(v)) toggle(k, v); }; } if (!hits.length) h("p", {}, found, "Nothing found.");
+};
+box.onkeydown = e => { if (e.key === "Enter") found.querySelector("button")?.click(); if (e.key === "Escape") { box.value = ""; found.hidden = true; } };
+addEventListener("pointerdown", e => { if (!e.target.closest(".search")) found.hidden = true; });
+$("clear").onclick = () => { for (const k in F) delete F[k]; measure = "Profit"; stay = 50; track.text = ""; render(); };
 $("openFilters").onclick = e => { const o = $("slicers").classList.toggle("open"); e.target.setAttribute("aria-expanded", o); };
-let wait; addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(render, 120); });
+let wait, wide = innerWidth, tallness = innerHeight; addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(() => { if (innerWidth !== wide || innerWidth > 860 && innerHeight !== tallness) { wide = innerWidth; tallness = innerHeight; render(); } }, 120); });
 render();

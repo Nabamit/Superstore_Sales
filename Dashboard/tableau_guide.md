@@ -26,21 +26,23 @@ For the last one, first make a text **parameter** called `Choose measure` with t
 | Sheet | Columns | Rows | Colour / marks |
 |---|---|---|---|
 | KPI cards (one sheet each) | - | - | Put the measure on Text |
-| Trend | Month of Order Date (continuous) | Measure value | Line, blue |
+| Trend | Month of Order Date (continuous) | Measure value | Area, orange |
 | Category and Region bars | Measure value | Category (or Region) | Is loss colour |
 | Sub-category profit | SUM(Profit) | Sub-Category, sorted by profit | Is loss colour |
+| Category share | Category on Colour | SUM(Sales) on Angle | Pie. Add a second white circle on a dual axis to make a donut |
+| Strong months | Month of Order Date | SUM(Profit) on Colour and Text | Square, light to dark orange |
 | Discount levels | Discount (dimension, discrete) | AVG(Profit) | Is loss colour |
-| Product and discount heat map | Discount Band | Sub-Category | Square, AVG(Profit), red-blue, centre 0 |
-| State map | Longitude | Latitude, State on Detail | Filled map, SUM(Profit), red-blue, centre 0 |
+| Product and discount heat map | Discount Band | Sub-Category | Square, AVG(Profit), red-orange, centre 0 |
+| State map | Longitude | Latitude, State on Detail | Filled map, SUM(Profit), red-orange, centre 0 |
 | Discount and margin | AVG(Discount) | Margin, State on Detail | Circle, size = SUM(Sales) |
 | Customer running total | Customer ID, sorted by profit (high to low) | SUM(Profit) with table calculation Running Total | Area |
 
-Colours: blue `#257DE0`, red `#EC4647`, dark header `#0E3D7E`.
+Colours: orange `#E8892B` for profit, dark red `#B3261E` for loss, blue `#3D8FE8`, green `#1FA35C`, dark orange `#C25500` for the menu, cream `#FBF5EC` for the background.
 
 ## 4. Dashboard
 
 1. New dashboard, size 1366 x 768.
-2. Put the title at the top, the filters on the left, KPI cards below the title, and charts below.
+2. Put the menu and filters on the left, the title at the top, KPI cards below the title, and charts below. Set the dashboard background to cream.
 3. Add filters: Year, Region, Category, Segment, Discount Band. Set each to **Apply to worksheets > All using this data source**.
 4. On each chart, choose **Use as Filter**, so a click filters the others.
 5. Make one dashboard for each page, and add **Navigation** buttons.
