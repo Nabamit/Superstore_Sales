@@ -8,8 +8,6 @@ A US store sells more every year, but it keeps only 12.5 cents of profit from ea
 
 [![Superstore Tableau dashboard in use](images/dashboard.gif)](https://public.tableau.com/views/Superstore_Dashboard_17987910621050/Overview?:language=en-US&:display_count=n&:origin=viz_share_link)
 
-There is also an [HTML version of the dashboard](https://nabamit.github.io/Superstore_Sales/Dashboard/HTML/dashboard.html).
-
 **Go to:** [Main results](#main-results) | [Project structure](#project-structure) | [Step by step](#step-by-step) | [Results](#results-charts-and-data) | [Recommendations](#recommendations) | [How to run](#how-to-run)
 
 ## Main results
@@ -46,7 +44,7 @@ flowchart LR
 | 1. Raw data | [Raw_Data](Raw_Data) | [Links to the data, first rows and column meanings](Raw_Data/raw_data.md) |
 | 2. Cleaning | [Clean_Data](Clean_Data) | [Cleaning notebook](Clean_Data/superstore_cleaning.ipynb), [clean order lines](Clean_Data/superstore_clean.csv), [clean orders](Clean_Data/orders_clean.csv), [notes](Clean_Data/clean_data.md) |
 | 3. Analysis | [Analysis](Analysis) | [Analysis notebook](Analysis/superstore_analysis.ipynb), [answers and tests](Analysis/analyze_data.md) |
-| 4. Dashboard | [Dashboard](Dashboard) | Tableau: [live](https://public.tableau.com/views/Superstore_Dashboard_17987910621050/Overview?:language=en-US&:display_count=n&:origin=viz_share_link), [workbook](Dashboard/Tableau/Superstore_Dashboard.twbx), [notes](Dashboard/Tableau/tableau_dashboard.md)<br>HTML: [live](https://nabamit.github.io/Superstore_Sales/Dashboard/HTML/dashboard.html), [notes](Dashboard/HTML/dashboard.md)<br>[Story notebook](Dashboard/superstore_dashboard_story.ipynb) |
+| 4. Dashboard | [Dashboard](Dashboard) | [Live dashboard](https://public.tableau.com/views/Superstore_Dashboard_17987910621050/Overview?:language=en-US&:display_count=n&:origin=viz_share_link), [workbook](Dashboard/Tableau/Superstore_Dashboard.twbx), [notes](Dashboard/Tableau/tableau_dashboard.md), [story notebook](Dashboard/superstore_dashboard_story.ipynb) |
 | 5. Report | [Report](Report) | [Full report](Report/Superstore_Sales_Report.pdf), [1-page executive summary](Report/Executive_Summary.pdf) |
 | All in one | Main folder | [superstore_eda.ipynb](superstore_eda.ipynb): cleaning, EDA, tests and insights in one notebook |
 
@@ -56,7 +54,6 @@ flowchart LR
 Superstore_Sales/
 ├── README.md
 ├── superstore_eda.ipynb                  full project in one notebook
-├── index.html                            opens the HTML dashboard
 ├── LICENSE
 ├── Raw_Data/
 │   └── raw_data.md                       links to the raw data, and its columns
@@ -74,14 +71,8 @@ Superstore_Sales/
 │   │   ├── Superstore_Dashboard.twbx     Tableau workbook, with its data
 │   │   ├── tableau_dashboard.md          live link, pages and filters
 │   │   └── tableau_guide.md              how to build a similar one
-│   ├── HTML/
-│   │   ├── dashboard.html, .css, .js     the HTML dashboard
-│   │   ├── dashboard_data.js             its data, made by the notebook
-│   │   ├── dashboard.gif                 the HTML dashboard in use
-│   │   └── dashboard.md                  live link, files and pages
 │   ├── superstore_dashboard_story.ipynb  story, charts and data file
-│   ├── outputs/                          6 charts as PNG and HTML
-│   └── dashboard.html                    sends the old link to HTML/
+│   └── outputs/                          6 charts from the notebook
 ├── Report/
 │   ├── Superstore_Sales_Report.pdf
 │   └── Executive_Summary.pdf
@@ -131,7 +122,7 @@ Open: [analysis notebook](Analysis/superstore_analysis.ipynb) | [all answers and
 
 ### 4. Dashboard
 
-The main dashboard is made in Tableau. It has five pages and nine filters. Click a chart, and the other charts on the page change. The same dashboard is also made with plain HTML, CSS and JavaScript.
+The dashboard is made in Tableau. It has five pages and nine filters. Click a chart, and the other charts on the page change.
 
 [![Overview page](images/dashboard.png)](https://public.tableau.com/views/Superstore_Dashboard_17987910621050/Overview?:language=en-US&:display_count=n&:origin=viz_share_link)
 
@@ -141,9 +132,7 @@ The main dashboard is made in Tableau. It has five pages and nine filters. Click
 | **Discounts** | **Customers** |
 | [![Discounts page](images/page_discounts.png)](https://public.tableau.com/views/Superstore_Dashboard_17987910621050/Discounts?:language=en-US&:display_count=n&:origin=viz_share_link) | [![Customers page](images/page_customers.png)](https://public.tableau.com/views/Superstore_Dashboard_17987910621050/Customers?:language=en-US&:display_count=n&:origin=viz_share_link) |
 
-Open: [live Tableau dashboard](https://public.tableau.com/views/Superstore_Dashboard_17987910621050/Overview?:language=en-US&:display_count=n&:origin=viz_share_link) | [Tableau workbook](Dashboard/Tableau/Superstore_Dashboard.twbx) | [Tableau notes](Dashboard/Tableau/tableau_dashboard.md)
-
-Open: [live HTML dashboard](https://nabamit.github.io/Superstore_Sales/Dashboard/HTML/dashboard.html) | [HTML notes](Dashboard/HTML/dashboard.md) | [story notebook](Dashboard/superstore_dashboard_story.ipynb)
+Open: [live Tableau dashboard](https://public.tableau.com/views/Superstore_Dashboard_17987910621050/Overview?:language=en-US&:display_count=n&:origin=viz_share_link) | [Tableau workbook](Dashboard/Tableau/Superstore_Dashboard.twbx) | [Tableau notes](Dashboard/Tableau/tableau_dashboard.md) | [story notebook](Dashboard/superstore_dashboard_story.ipynb)
 
 ### 5. Report
 
@@ -247,7 +236,7 @@ pip install pandas numpy scipy matplotlib statsmodels plotly kaleido jupyter
 jupyter notebook superstore_eda.ipynb
 ```
 
-The first part downloads the raw data, so you need the internet. The story notebook needs Google Chrome to save PNG files. To see the dashboards, open `Dashboard/Tableau/Superstore_Dashboard.twbx` in Tableau Public, or `Dashboard/HTML/dashboard.html` in a browser.
+The first part downloads the raw data, so you need the internet. The story notebook needs Google Chrome to save PNG files. To see the dashboard, use the live link, or open `Dashboard/Tableau/Superstore_Dashboard.twbx` in Tableau Public.
 
 ## Data source and licence
 
